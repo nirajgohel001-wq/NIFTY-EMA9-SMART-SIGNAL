@@ -1,4 +1,5 @@
-name: EMA9 SMMA9 Signal Update
+
+name: Update 1-Minute Market Data
 
 on:
   workflow_dispatch:
@@ -9,11 +10,11 @@ permissions:
   contents: write
 
 concurrency:
-  group: ema9-signal-update
+  group: market-data-update
   cancel-in-progress: true
 
 jobs:
-  update-signals:
+  update-data:
     runs-on: ubuntu-latest
 
     steps:
@@ -29,17 +30,17 @@ jobs:
         run: |
           pip install -r requirements.txt
 
-      - name: Generate Signals
+      - name: Fetch 1-Minute Data
         run: |
-          python calculate_signals.py
+          python fetch_1min_data.py
 
-      - name: Commit Signals CSV
+      - name: Commit CSV Files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add signals.csv
+          git add data/*.csv
           git diff --cached --quiet || (
-            git commit -m "Update EMA9 SMMA9 signals" &&
+            git commit -m "Update latest 1-minute market data" &&
             git push
           )
           
